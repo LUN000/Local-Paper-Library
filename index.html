@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paper Library — Local Research Workspace</title>
+  <link rel="stylesheet" href="styles.css?v=1.7" />
+  <!-- docx-preview 需要先載入 JSZip，否則會出現 loadAsync undefined -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="librarySidebar">
+      <div class="brand"><div class="brand-mark">P</div><div><h1>Paper Library</h1><p>LOCAL RESEARCH WORKSPACE</p></div></div>
+      <button id="openFolder" class="primary-btn"><span>＋</span> 開啟論文資料夾</button>
+      <button id="chooseFiles" class="secondary-btn">或選擇 PDF / 筆記 / 圖片</button>
+      <div class="sidebar-label">LIBRARY <span id="paperCount">0</span></div>
+      <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜尋論文或筆記…" /></div>
+      <div id="paperList" class="paper-list"><div class="empty-library">選擇資料夾以載入論文</div></div>
+      <div class="sidebar-foot"><span class="status-dot"></span> 本機瀏覽 · 不上傳檔案</div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button id="toggleSidebar" class="outline-btn sidebar-toggle" aria-controls="librarySidebar" aria-expanded="true">☰ 收合目錄</button><div class="crumb">LIBRARY <span>/</span> <b id="currentCrumb">Overview</b></div><div class="top-actions"><span class="privacy-pill">◈ LOCAL FILES</span></div></header>
+      <section id="welcome" class="welcome">
+        <div class="eyebrow">PERSONAL RESEARCH ARCHIVE</div>
+        <h2>論文與筆記，<br><em>在同一個地方。</em></h2>
+        <p>開啟一個包含 PDF 論文與 TXT / Word 筆記的資料夾，快速搜尋、閱讀，並把自己的研究想法整理在旁邊。</p>
+        <button class="primary-btn welcome-btn" id="welcomeOpen">選擇資料夾 <span>→</span></button>
+        <div class="feature-grid">
+          <div class="feature"><div class="feature-icon">⌕</div><b>快速搜尋</b><span>搜尋論文名稱與筆記文字</span></div>
+          <div class="feature"><div class="feature-icon">▤</div><b>論文閱讀</b><span>網頁內直接檢視 PDF</span></div>
+          <div class="feature"><div class="feature-icon">✎</div><b>筆記整合</b><span>Markdown / LaTeX / Word 筆記整合</span></div>
+        </div>
+        <div class="folder-tip"><b>建議資料夾結構</b><code>Research/ ├─ Paper A.pdf ├─ Paper A.txt └─ Paper B.pdf / Paper B.docx</code><small>論文與筆記檔名相同時，會自動配對。</small></div>
+      </section>
+      <section id="workspace" class="workspace hidden">
+        <div class="tabs"><button class="tab active" data-tab="pdf">PDF 閱讀</button><button class="tab" data-tab="notes">個人筆記 <span id="noteIndicator"></span></button><button class="tab" data-tab="split">並排閱讀</button><label id="splitControl" class="split-control hidden">PDF 比例 <input id="splitRatio" type="range" min="30" max="70" value="55" aria-label="PDF 寬度比例"><span id="ratioLabel">55 / 45</span></label><button id="openOriginal" class="outline-btn open-original">在新分頁開啟 ↗</button></div>
+        <div class="content-panels"><div id="pdfPanel" class="pdf-panel"><iframe id="pdfFrame" title="PDF paper viewer"></iframe></div>
+          <div id="notesPanel" class="notes-panel hidden"><div class="notes-toolbar"><span id="notesType">NOTE</span><div><button id="downloadNote" class="outline-btn">下載 Markdown</button></div></div><div id="docxNotes" class="docx-content hidden"></div><div class="note-modebar"><button id="editMode" class="mode-btn">✎ 編輯</button><button id="previewMode" class="mode-btn active">▤ 預覽</button><span class="markdown-tip">Markdown · LaTeX</span></div>
+          <textarea id="notesEditor" class="hidden" spellcheck="false" placeholder="# Paper Notes
+
+## Key idea
+Write your notes in Markdown.
+
+Inline math: $\sigma^2$
+
+Display math:
+$$\mathrm{MTF}(f)=|SFR(f)|$$"></textarea>
+          <div id="notesPreview" class="markdown-preview"></div>
+          <div class="notes-hint">支援 Markdown、LaTeX、程式碼區塊與即時預覽。修改內容可下載為 .md，不會覆寫原始筆記。</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <input id="fileInput" type="file" multiple accept=".pdf,.txt,.md,.markdown,.docx,image/*" hidden />
+  <script src="app.js?v=1.7"></script>
+</body>
+</html>
